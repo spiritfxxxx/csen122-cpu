@@ -1,0 +1,36 @@
+    SVPC x1, 100        # x1 = 100
+    SVPC x10, .LABEL1   # replace .LABEL1 with the address of the instruction
+    SVPC x11, .LABEL2   # replace .LABEL2 with the address of the instruction
+    SVPC x12, .SKIP1    # replace .SKIP1 with the address of the instruction
+    SVPC x13, .SKIP2    # replace .SKIP2 with the address of the instruction
+
+    INC x2, x1, 4       # x2 = 104
+    NEG x3, x1          # x3 = -100
+    BRN x10             # jump to .LABEL1
+    INC x2, x2, 17       # x2 = x2 + 17 should NOT be executed
+
+.LABEL1:
+    ADD x4, x1, x2      # x4 = 204
+    BRN x12             # should not be taken
+    INC x4, x4, 6       # x4 = 210
+
+.SKIP1:
+    ST x1, x1           # Mem[100] = 100
+    LD x5, x1           # x5 = Mem[100] = 100
+
+    ADD x6, x1, x2      # x6 = 204
+    SUB x7, x5, x1      # x7 = 0
+    BRZ x11             # if x11 is 0, branch to .LABEL2
+    INC x2, x2, -12       # x2 = x2 + -12 should NOT be executed
+
+.LABEL2:
+    ADD x8, x1, x2      # x8 = 204 != 0
+    BRZ x13             # should not be taken
+    INC x8, x8, 10      # x8 = 214
+
+.SKIP2:
+    INC x9, x1, -5      # x9 = 95
+
+    JM x1               # jump to 100
+
+    JM x1               # Put this instruction at IM address 100
